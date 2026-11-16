@@ -19,6 +19,8 @@ AI生成ディストピアで、猫の社畜がドローンと物理挙動を使
 ## ローカルで再開する
 
 ```powershell
+git fetch origin
+git switch codex/workflow-reset-20260710
 git pull --ff-only
 git submodule update --init --recursive
 ```

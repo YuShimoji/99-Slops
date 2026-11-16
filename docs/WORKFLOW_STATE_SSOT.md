@@ -1,6 +1,6 @@
 # GLITCH-WORKER 現在地
 
-最終監査: 2026-08-12 (Asia/Tokyo)
+最終監査: 2026-11-16 (Asia/Tokyo)
 
 このファイルだけが動的な進捗正本です。仕様は `docs/spec/GDD1.0.md`、不変ルールは `AGENTS.md`、監修AIと実装AIの受け渡しは `docs/Windsurf_AI_Collab_Rules_latest.md` を参照します。
 
@@ -9,16 +9,16 @@
 | 軸 | 現在 | 判定 |
 |---|---|---|
 | Product milestone | GDD §9.1 MVP / 最初のVertical Sliceへ向かう途中 | MVP完成ではない。GDD上のDebug View、偽トランポリン、Inventory、Level生成、Upload Port→Resultなどが未完で、Roadmap上のCamera foundationも未完 |
-| Current slice | 開発再開監査とローカル環境再検証 | `DONE` locally on `codex/workflow-reset-20260710`。既存の文書差分とREADMEを保護したままremote parity、固定依存、Unity import/compileを再確認。commit / publishは未実施 |
-| Verification gate | Unity 6000.4.9f1 batch import/compileとC# buildは通過、簡易Playable LoopのScene/PlayModeは未検証 | `delivery: scripts_implemented / verification: scene_wiring_missing`。Scene Integration Batchが引き続き次の実装ゲート |
+| Current slice | 作業先の統合と開発再開 | この端末の再開先は `C:\Users\PLANNER007\99-Slops` の `codex/workflow-reset-20260710`。Studio家具試作の専用シーン、Editorツール、f0008 / f0014の素材を統合 |
+| Verification gate | 統合先で Unity 6000.4.9f1 の batch import/compile と `StudioPilotBatch.Verify` が終了コード0。専用シーンの f0008 とモデル参照を確認 | 簡易Playable Loopは `delivery: scripts_implemented / verification: scene_wiring_missing`。Scene Integration Batchが次の実装ゲート |
 
 「P4」「Phase 5」「Phase 2A」のような裸のPhase表記は使いません。AI workflow、Roadmap上の開発領域、検証段階を別軸で記述します。
 
 ## Gitと開発環境
 
-| 項目 | 2026-07-10 の確認結果 | 開発上の意味 |
+| 項目 | 確認結果 | 開発上の意味 |
 |---|---|---|
-| 親リポジトリ | 2026-08-12 fetch後も `origin/master` = `HEAD` = `0e45e57`、ahead / behind = `0 / 0` | default branchに取り込むcommitはない。現在branchはupstream未設定かつ既存文書差分20件 + untracked READMEを保持しているため、checkout / merge / rebaseは行っていない |
+| 親リポジトリ | 再開ブランチは `origin/codex/workflow-reset-20260710` を追跡。GitHubの既定ブランチは `master` | 再開時はREADMEの手順でこのブランチと固定submoduleを取得してから、Unity Hubで `99PercentSlops` を開く |
 | 前回の文書ビュー | `codex/local-doc-view-handoff`、Draft PR [#1](https://github.com/YuShimoji/99-Slops/pull/1) | 本線へ未マージ。壊さず隔離し、今回のclean baselineへ混ぜていない |
 | Unity | `6000.4.9f1 (f7258d6eebbe)` | ローカルEditorとProjectVersionが一致 |
 | URP / Input | URP `17.4.0`、Input System `1.19.0` | Package manifest / lockはJSONとして正常 |
@@ -37,7 +37,8 @@
 | Player controls | 移動、Jump、State Machine、Dash、Fast Fall、Slow Motionなどのコード | 3P向き制御、Unity上の操作感調整、回帰証跡 |
 | Minimal gameplay loop | `GameplayLoopController`, `UploadPort`, `GameplayHudPresenter` のコード | Scene未配線に加え、UploadPort既定値が `AI / Normalized` で、GDD §3.3と用語集の「Human Propを納品」に競合する |
 | TASK_020〜024 | コード側の状態遷移、objective、HUD、guard / restart連携 | Task内DoDが要求するSandbox再現とPlayMode証跡。従来の `COMPLETED` は検証済みを意味しない |
-| TASK_025 | V-01〜V-06の検証表とReport雛形 | 前提Sceneがないため全件TBD。実態はvalidation開始前のScene integration待ち |
+| TASK_025 | [V-01〜V-06の検証表](https://github.com/YuShimoji/99-Slops/blob/a8c40b05a0a62c8a53024fd0cb5ff099e165d816/docs/tasks/TASK_025_UnityDeferred_Validation_Batch.md) と [Scene配線の事前確認](dev/PHASE5_VALIDATION_PREFLIGHT.md) | Scene配線後に実行 |
+| Studio家具の技術試作 | `Assets/_Project/Scenes/StudioPilot_f0008.unity` と試作素材。検証入口は `GlitchWorker.EditorTools.StudioPilotBatch.Verify` | Sandboxへの接続と家具の作品採用は保留。[独立Playerでの検証記録](https://github.com/YuShimoji/99-Slops/blob/11294a25cca5cbad1559fcb194b85c0c768ad98b/docs/reports/REPORT_STUDIO_PILOT_f0008.md) |
 
 `TASK_026` の「総合80% / 実装85%」は2026-02-27時点の評価文書であり、現在のGDD完成率には使用しません。以後は根拠のない総合パーセントではなく、OutcomeとVerification Gateで報告します。
 
@@ -82,7 +83,7 @@ Acceptance:
 | JP/EN表示の境界 | UI量が増える前に表示文字列を集約すると、言語対応と文体監修の手戻りが減る | HUDの4文字列だけを対象にString Table導入コストを見積もる。採用までは実装しない | Result UI設計前 |
 | 3Pカメラの撮影性 | 既存の分岐実装を選択回収できれば、15秒映像のフレーミング検証を早められる | ルート変更を除外し、Camera関連差分だけコードレビューする | Minimal loop検証後 |
 
-## 今回の検証記録
+## 再開前の基準（2026-08-12）
 
 - `git fetch --prune --tags origin`: 成功。remote HEADは`master`、`origin/master`とlocal HEADは同じ`0e45e57`。取り込み対象がないためpull / fast-forwardは不要だった。
 - `git submodule sync --recursive` / `git submodule update --init --recursive`: 成功。`shared-workflows@3e62f33`で親指定commitと一致。
